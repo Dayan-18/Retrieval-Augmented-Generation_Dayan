@@ -1,3 +1,5 @@
+**Live demo:** [Try CampusRAG on Hugging Face](https://huggingface.co/spaces/DayanJahuira/Retrieval-Augmented-Generation_Dayan).
+
 A language model can produce a convincing answer and still get a specific fact wrong, such as the documents required for enrollment or the number of days a student can borrow a book. When those facts already exist in our documents, we can retrieve them and give them to the model before it answers.
 
 That is the idea behind **CampusRAG**, an educational application I built with Python. A user asks a question, the system searches Markdown documents for relevant passages, and an open language model generates an English answer using that context. The interface displays the retrieved passages so the user can inspect the evidence.
@@ -237,7 +239,7 @@ The lightweight test suite checks chunking, retrieval, context construction, inp
 .\.venv\Scripts\python.exe -m unittest discover -s tests -v
 ```
 
-API tests use a generator test double, so GitHub Actions can run them without downloading model weights. All 15 tests passed during local verification of the English version.
+API tests use a generator test double, so GitHub Actions can run them without downloading model weights. All 16 tests, including a publication-staging check, passed locally and in GitHub Actions.
 
 The repository also includes a real-model integration check:
 
