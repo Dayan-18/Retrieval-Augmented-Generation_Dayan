@@ -1,4 +1,4 @@
-"""LLM abierto ejecutado localmente en CPU; descarga diferida y versión fija."""
+"""Open LLM running locally on CPU, with lazy loading and a pinned revision."""
 
 from functools import lru_cache
 import os
@@ -11,7 +11,7 @@ MODEL_REVISION = "7ae557604adf67be50417f59c2c2f167def9a775"
 
 class LocalGenerator:
     def __init__(self):
-        # Mantiene la caché dentro del proyecto y fuera del historial de Git.
+        # Keep the cache inside the project and out of Git history.
         os.environ.setdefault("HF_HOME", str(ROOT / ".cache" / "huggingface"))
         os.environ.setdefault("TOKENIZERS_PARALLELISM", "false")
         import torch

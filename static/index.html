@@ -1,9 +1,9 @@
 <!doctype html>
-<html lang="es">
+<html lang="en">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>CampusRAG · Pregunta con contexto</title>
+  <title>CampusRAG · Ask with context</title>
   <style>
     :root{color-scheme:light;font-family:Inter,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color:#182c28;background:#f4f5ef}
     *{box-sizing:border-box}body{margin:0}main{max-width:1080px;margin:auto;padding:30px 24px 64px}
@@ -25,37 +25,37 @@
 </head>
 <body>
 <main>
-  <header><div class="brand">Campus<span>RAG</span></div><div class="badge">Demo educativa · Dayan-18</div></header>
+  <header><div class="brand">Campus<span>RAG</span></div><div class="badge">Educational demo · Dayan-18</div></header>
   <div class="eyebrow">RETRIEVAL-AUGMENTED GENERATION</div>
-  <h1>Una pregunta.<br><span>Respuestas con contexto.</span></h1>
-  <p class="intro">Consulta los documentos de un campus ficticio. El asistente recupera los fragmentos relevantes y los utiliza para redactar una respuesta que puedes contrastar con sus fuentes.</p>
+  <h1>One question.<br><span>Answers with context.</span></h1>
+  <p class="intro">Explore documents from a fictional campus. The assistant retrieves relevant passages and uses them to write an answer you can check against its sources.</p>
   <div class="layout">
     <section>
       <form class="card" id="form">
-        <label for="question">¿Qué quieres consultar?</label>
-        <textarea id="question" maxlength="500" minlength="3" required placeholder="Por ejemplo: ¿Cuántos días dura el préstamo de libros?"></textarea>
-        <button class="submit" id="send" type="submit">Consultar documentos ↗</button>
-        <p class="hint">La primera consulta descarga el modelo y puede tardar varios minutos. Las siguientes reutilizan el modelo cargado.</p>
+        <label for="question">What would you like to know?</label>
+        <textarea id="question" maxlength="500" minlength="3" required placeholder="For example: How many days can I borrow library books?"></textarea>
+        <button class="submit" id="send" type="submit">Ask the documents ↗</button>
+        <p class="hint">The first question downloads the model and may take several minutes. Later questions reuse the loaded model.</p>
         <div id="status" role="status" aria-live="polite"></div>
       </form>
-      <section class="card" id="result" hidden aria-label="Resultado de la consulta">
-        <h2>Respuesta</h2><p id="answer"></p><div id="sources"></div>
+      <section class="card" id="result" hidden aria-label="Question result">
+        <h2>Answer</h2><p id="answer"></p><div id="sources"></div>
       </section>
     </section>
     <aside class="card">
-      <h2>Prueba una pregunta</h2>
+      <h2>Try a question</h2>
       <div class="examples">
-        <button class="example" type="button">¿Cuántos días dura el préstamo de libros?</button>
-        <button class="example" type="button">¿Qué documentos necesito para la matrícula?</button>
-        <button class="example" type="button">¿Cómo recupero la contraseña del portal?</button>
+        <button class="example" type="button">How many days can I borrow library books?</button>
+        <button class="example" type="button">What documents do I need for enrollment?</button>
+        <button class="example" type="button">How do I reset my portal password?</button>
       </div>
-      <div class="step"><span class="number">01</span><span>Busca fragmentos en los documentos.</span></div>
-      <div class="step"><span class="number">02</span><span>Construye el contexto de tu pregunta.</span></div>
-      <div class="step"><span class="number">03</span><span>Genera una respuesta con un modelo abierto.</span></div>
-      <div class="note">Los documentos son ficticios. Las respuestas pueden contener errores: revisa los fragmentos recuperados.</div>
+      <div class="step"><span class="number">01</span><span>Find relevant passages in the documents.</span></div>
+      <div class="step"><span class="number">02</span><span>Build context for your question.</span></div>
+      <div class="step"><span class="number">03</span><span>Generate an answer with an open model.</span></div>
+      <div class="note">The documents are fictional. Answers may contain errors: check the retrieved passages.</div>
     </aside>
   </div>
-  <footer>Python · TF-IDF · Qwen2.5 · FastAPI<br>Fuentes recuperadas = evidencia disponible; su presencia no garantiza que cada afirmación sea correcta. <a href="/docs">Explorar API</a></footer>
+  <footer>Python · TF-IDF · Qwen2.5 · FastAPI<br>Retrieved sources are available evidence; their presence does not guarantee every claim is correct. <a href="/docs">Explore the API</a></footer>
 </main>
 <script>
 const form = document.querySelector('#form');
@@ -71,24 +71,24 @@ form.addEventListener('submit', async event => {
   if (question.value.trim().length < 3) { question.focus(); return; }
   send.disabled = true;
   status.classList.remove('error');
-  status.textContent = 'Recuperando contexto y generando respuesta… La primera descarga puede tardar varios minutos.';
+  status.textContent = 'Retrieving context and generating an answer… The first download may take several minutes.';
   document.querySelector('#result').hidden = true;
   try {
     const response = await fetch('/api/ask', {method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({question:question.value})});
     const data = await response.json();
-    if (!response.ok) throw new Error(typeof data.detail === 'string' ? data.detail : 'Revisa la pregunta e inténtalo de nuevo.');
+    if (!response.ok) throw new Error(typeof data.detail === 'string' ? data.detail : 'Check your question and try again.');
     document.querySelector('#answer').textContent = data.answer;
     const sources = document.querySelector('#sources');
     sources.replaceChildren();
     if (data.sources.length) {
       const heading = document.createElement('h2');
-      heading.textContent = 'Fuentes recuperadas';
+      heading.textContent = 'Retrieved sources';
       sources.append(heading);
     }
     data.sources.forEach(source => {
       const details = document.createElement('details');
       const summary = document.createElement('summary');
-      summary.textContent = `[${source.id}] ${source.file} · fragmento ${source.chunk} · similitud ${source.score.toFixed(3)}`;
+      summary.textContent = `[${source.id}] ${source.file} · chunk ${source.chunk} · similarity ${source.score.toFixed(3)}`;
       const text = document.createElement('p');
       text.className = 'source-text';
       text.textContent = source.text;
@@ -96,7 +96,7 @@ form.addEventListener('submit', async event => {
       sources.append(details);
     });
     document.querySelector('#result').hidden = false;
-    status.textContent = `${data.generated ? 'Respuesta generada' : 'Sin evidencia suficiente'} · ${data.seconds} s`;
+    status.textContent = `${data.generated ? 'Answer generated' : 'Not enough evidence'} · ${data.seconds} s`;
   } catch (error) {
     status.classList.add('error');
     status.textContent = error.message;

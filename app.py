@@ -1,4 +1,4 @@
-"""Aplicación web y API de CampusRAG."""
+"""CampusRAG web application and API."""
 
 import logging
 from threading import Lock
@@ -28,7 +28,7 @@ def index():
 
 @app.get("/health")
 def health():
-    # Liveness de la API; no descarga ni comprueba los pesos del modelo.
+    # API liveness only; does not download or validate model weights.
     return {"status": "ok", "chunks": len(retriever.chunks), "model": MODEL_ID}
 
 
@@ -37,19 +37,19 @@ def ask(payload: Question):
     started = perf_counter()
     question = clean_question(payload.question)
     if len(question) < 3:
-        raise HTTPException(422, "Escribe una pregunta de al menos tres caracteres.")
+        raise HTTPException(422, "Enter a question with at least three characters.")
     hits = retriever.search(question)
     if not hits:
         return {"answer": NO_EVIDENCE, "sources": [], "generated": False, "seconds": round(perf_counter() - started, 2)}
     if not generation_lock.acquire(blocking=False):
-        raise HTTPException(429, "El modelo está atendiendo otra consulta. Inténtalo nuevamente en unos segundos.")
+        raise HTTPException(429, "The model is processing another question. Please try again in a few seconds.")
     try:
         answer = get_generator().generate(build_messages(question, hits))
         if not answer:
-            raise RuntimeError("El modelo devolvió una respuesta vacía.")
+            raise RuntimeError("The model returned an empty response.")
     except Exception:
-        logger.exception("No se pudo generar la respuesta")
-        raise HTTPException(503, "No se pudo cargar o ejecutar el modelo. Revisa la conexión y los registros del servidor.") from None
+        logger.exception("Could not generate the answer")
+        raise HTTPException(503, "Could not load or run the model. Check the connection and server logs.") from None
     finally:
         generation_lock.release()
     return {

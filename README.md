@@ -6,34 +6,34 @@ colorTo: gray
 sdk: docker
 app_port: 7860
 license: mit
-short_description: Asistente RAG en español con documentos ficticios y fuentes visibles
+short_description: English RAG assistant with fictional documents and visible sources
 ---
 
-# CampusRAG: preguntas sobre documentos con RAG
+# CampusRAG: document question answering with RAG
 
-Proyecto educativo de **Dayan-18** para construir una aplicación de Retrieval-Augmented Generation con Python y desplegarla mediante GitHub Actions en Hugging Face Spaces.
+An educational project by **Dayan-18** that implements Retrieval-Augmented Generation with Python and prepares automated deployment to Hugging Face Spaces through GitHub Actions.
 
-La aplicación recupera fragmentos Markdown mediante TF-IDF y similitud coseno. Después, **Qwen2.5-0.5B-Instruct** genera una respuesta en español usando ese contexto. La interfaz muestra tanto la respuesta como los fragmentos recuperados.
+The application retrieves Markdown passages using TF-IDF and cosine similarity. **Qwen2.5-0.5B-Instruct** then generates an English answer using the retrieved context. The interface displays the answer and the retrieved passages.
 
-> Los documentos del Campus Demo son ficticios. No representan políticas de ninguna universidad real. El modelo puede equivocarse; las fuentes recuperadas permiten revisar sus afirmaciones.
+> Campus Demo documents are fictional and do not represent the policies of any real university. The model can make mistakes; inspect the retrieved sources to check its claims.
 
-## Arquitectura
+## Architecture
 
 ```text
-data/*.md → fragmentos de 120 palabras, solapamiento de 25 → índice TF-IDF
-                                                                 ↓
-Pregunta → vector TF-IDF → similitud coseno → hasta 2 fragmentos relevantes
-                                                                 ↓
-                                    contexto + pregunta → Qwen → respuesta
-                                                                 ↓
-                                           interfaz web + fuentes recuperadas
+data/*.md → 120-word chunks with 25-word overlap → TF-IDF index
+                                                       ↓
+Question → TF-IDF vector → cosine similarity → up to 2 relevant chunks
+                                                       ↓
+                                  context + question → Qwen → answer
+                                                       ↓
+                                         web interface + retrieved sources
 ```
 
-No se entrena ni se ajusta el modelo. TF-IDF produce vectores léxicos dispersos; esta versión no utiliza embeddings semánticos ni una base vectorial externa.
+The model is neither trained nor fine-tuned. TF-IDF produces sparse lexical vectors; this version does not use semantic embeddings or an external vector database.
 
-## Ejecutar en Windows (PowerShell)
+## Run on Windows with PowerShell
 
-Requisitos: Python 3.11, acceso a Internet para instalar dependencias y descargar el modelo por primera vez, y memoria suficiente para un LLM de 0.5B parámetros en CPU. Como referencia práctica, reserva al menos 4 GB de RAM disponibles; el consumo real depende del entorno.
+Requirements: Python 3.11, Internet access for installing dependencies and downloading the model on first use, and enough memory for a 0.5B-parameter model running on CPU. As a practical starting point, reserve at least 4 GB of available RAM; actual usage depends on the environment.
 
 ```powershell
 cd C:\Users\LENOVO\Downloads\ActGrupal
@@ -44,95 +44,97 @@ python -m venv .venv
 .\.venv\Scripts\python.exe -m uvicorn app:app --host 127.0.0.1 --port 7860
 ```
 
-Abre <http://localhost:7860>. La primera pregunta descarga aproximadamente 1 GB de pesos y carga el modelo. Puede tardar varios minutos. La caché está en `.cache/huggingface/`, excluida de Git. Para detener el servidor, pulsa `Ctrl+C`.
+Open <http://localhost:7860>. The first question downloads approximately 1 GB of weights and loads the model, which may take several minutes. Files are cached in `.cache/huggingface/`, excluded from Git. Press `Ctrl+C` to stop the server.
 
-No se requiere una clave de una API de generación. `HF_TOKEN` solo se utiliza en GitHub Actions para publicar los archivos del Space. La generación ocurre en el servidor donde se ejecuta la aplicación.
+No generation API key is required. `HF_TOKEN` is used only by GitHub Actions to publish the Space files. Inference runs on the server hosting the application.
 
-## Ejecutar con Docker
+## Run with Docker
 
 ```bash
 docker build -t campusrag .
 docker run --rm -p 7860:7860 campusrag
 ```
 
-## Preguntas de ejemplo
+## Example questions
 
-- ¿Cuántos días dura el préstamo de libros?
-- ¿Qué documentos necesito para la matrícula?
-- ¿Cómo recupero la contraseña del portal?
-- Astronautas galaxias Plutón (vocabulario fuera del corpus: no se llama al modelo).
+- How many days can I borrow library books?
+- What documents do I need for enrollment?
+- How do I reset my portal password?
+- Astronauts galaxies Pluto (out-of-corpus vocabulary: the model is not called).
 
-El umbral de recuperación es heurístico (`0.08`). Una consulta ajena al tema que comparta palabras con los documentos puede recuperar fragmentos; la abstención no está garantizada en todos los casos.
+The retrieval threshold (`0.08`) is heuristic. An unrelated question that shares words with the documents can still retrieve passages; abstention is not guaranteed in every case.
 
-## Pruebas
+## Tests
 
-La suite ligera comprueba recuperación, fragmentación, contexto, validación de entradas y respuestas HTTP. Sustituye el generador por un doble en las pruebas de API; no necesita descargar el LLM:
+The lightweight suite checks retrieval, chunking, context construction, input validation, and HTTP responses. API tests use a generator test double, so the suite does not download the LLM:
 
 ```powershell
 .\.venv\Scripts\python.exe -m pip install -r requirements-test.txt
 .\.venv\Scripts\python.exe -m unittest discover -s tests -v
 ```
 
-La prueba opcional con el modelo real valida una respuesta sobre el préstamo de libros. Requiere todas las dependencias y descarga pesos:
+The optional real-model smoke test checks an answer about the book loan period. It requires all dependencies and downloads the model weights if necessary:
 
 ```powershell
 .\.venv\Scripts\python.exe scripts\smoke_model.py
 ```
 
-La prueba real verifica un hecho central y la presencia de fuentes. No equivale a una evaluación completa de exactitud o resistencia a instrucciones maliciosas.
+This smoke test checks one key fact and the presence of sources. It is not a comprehensive evaluation of accuracy or resistance to malicious instructions.
 
 ## API
 
-- `GET /`: interfaz web.
-- `GET /health`: estado de la API e índice; **no** comprueba que el modelo esté cargado.
-- `GET /docs`: documentación interactiva de FastAPI.
-- `POST /api/ask`: cuerpo JSON `{"question": "¿Cuántos días dura el préstamo de libros?"}`.
+- `GET /`: web interface.
+- `GET /health`: API and index liveness; it does **not** check whether the model is loaded.
+- `GET /docs`: interactive FastAPI documentation.
+- `POST /api/ask`: JSON body `{"question": "How many days can I borrow library books?"}`.
 
-La respuesta contiene `answer`, `sources`, `generated` y `seconds`. `sources` representa los fragmentos recuperados, no una validación automática de cada afirmación. La API devuelve `422` para entradas inválidas, `429` si el modelo está ocupado y `503` si falla la generación.
+Responses contain `answer`, `sources`, `generated`, and `seconds`. `sources` lists retrieved passages; it does not automatically validate every generated claim. The API returns `422` for invalid input, `429` when the model is busy, and `503` when generation fails.
 
-## Publicación automática
+## Automated deployment
 
-1. Crea en GitHub el repositorio público **Dayan-18/ActGrupal** y sube este proyecto.
-2. Crea un Space público en <https://huggingface.co/new-space>, con nombre `campusrag` y SDK **Docker**. Selecciona el hardware CPU que tengas disponible; revisa las condiciones y cuotas vigentes de tu cuenta.
-3. Crea un token de Hugging Face con permiso de escritura sobre ese Space en <https://huggingface.co/settings/tokens>.
-4. En GitHub → **Settings → Secrets and variables → Actions**, agrega el secreto `HF_TOKEN` y la variable `HF_SPACE_ID` con el identificador real `TU_USUARIO_HF/campusrag`.
-5. En **Actions → Test and deploy CampusRAG → Run workflow**, ejecuta el flujo en `main`. Los siguientes pushes a `main` lo ejecutan automáticamente.
-6. Espera a que el Space pase a **Running**, abre la aplicación y realiza una consulta real.
+1. Create the public GitHub repository **Dayan-18/ActGrupal** and push this project.
+2. Create a public Space at <https://huggingface.co/new-space>, named `campusrag`, with the **Docker** SDK. Choose CPU hardware available to your account and review the provider's current terms and quotas.
+3. Create a Hugging Face token with write access to the Space at <https://huggingface.co/settings/tokens>.
+4. In GitHub → **Settings → Secrets and variables → Actions**, add the secret `HF_TOKEN` and the variable `HF_SPACE_ID` containing your actual identifier: `YOUR_HF_USERNAME/campusrag`.
+5. Go to **Actions → Test and deploy CampusRAG → Run workflow** and run it on `main`. Future pushes to `main` run it automatically.
+6. Wait for the Space to reach **Running**, open the application, and test a real question.
 
-El workflow ejecuta las pruebas antes de sincronizar los archivos. Si falta `HF_SPACE_ID`, solo ejecuta las pruebas y omite el despliegue. Si la variable existe pero falta el token, el paso de publicación falla con un mensaje. Una sincronización exitosa no certifica que la construcción del contenedor o la inferencia hayan terminado correctamente: revisa el Space.
+The workflow runs tests before synchronizing application files. If `HF_SPACE_ID` is missing, it runs tests and skips deployment. If the variable exists but the token is missing, deployment fails with a clear message. Successful synchronization does not prove that the container build or model inference has succeeded: check the Space itself.
 
-No se configura `origin` automáticamente: el repositorio remoto lo creará el autor. Consulta [docs/PUBLICAR.md](docs/PUBLICAR.md) para los comandos exactos y el artículo.
+No `origin` remote is configured automatically; the author will create the remote repository. See [docs/PUBLISH.md](docs/PUBLISH.md) for exact commands and article publishing instructions.
 
-## Estructura
+## Project structure
 
 ```text
-app.py                       API y aplicación web
-rag.py                       fragmentación, búsqueda y prompt
-generation.py                carga y ejecución del LLM
-data/                        documentos ficticios
-static/index.html            interfaz
-tests/test_rag.py            pruebas sin descarga del LLM
-scripts/smoke_model.py       prueba opcional de inferencia real
-scripts/deploy_space.py      sincronización con Hugging Face
-.github/workflows/deploy.yml pruebas y publicación automática
-docs/articulo-devto.md       cuerpo del artículo para Dev.to
-docs/PUBLICAR.md             guía de publicación
+app.py                       Web application and API
+rag.py                       Chunking, retrieval, and prompt construction
+generation.py                LLM loading and inference
+data/                        Fictional English documents
+static/index.html            English web interface
+tests/test_rag.py            Tests without an LLM download
+scripts/smoke_model.py       Optional real-model smoke test
+scripts/deploy_space.py      Hugging Face synchronization
+scripts/Prepare-Submission.ps1 ZIP containing published submission links
+.github/workflows/deploy.yml Tests and automated deployment
+docs/article-devto.md        Article body ready for Dev.to
+docs/PUBLISH.md              Publishing guide
+docs/VERIFICATION.md         Local verification results and scope
 ```
 
-## Límites y mejoras
+## Limitations and improvements
 
-TF-IDF depende del vocabulario compartido y puede fallar con sinónimos. Un modelo pequeño puede producir respuestas o citas incorrectas. La instrucción de ignorar órdenes dentro del contexto es una mitigación básica; no constituye una defensa completa frente a prompt injection. Esta demo no tiene autenticación, cuotas por usuario, persistencia de conversaciones ni carga de archivos.
+TF-IDF depends on shared vocabulary and may miss synonyms. A small model can generate incorrect answers or citations. Telling the model to ignore instructions in retrieved content is a basic mitigation, not a complete defense against prompt injection. This demo does not provide authentication, per-user quotas, persistent conversations, or file uploads.
 
-Se procesa una generación a la vez para limitar el consumo de CPU. Agregar documentos requiere reiniciar o reconstruir la aplicación para actualizar el índice. Para ampliar el proyecto se pueden incorporar embeddings multilingües, búsqueda híbrida, reranking y una evaluación con preguntas y respuestas verificadas.
+Only one generation runs at a time to limit CPU usage. Adding documents requires an application restart or rebuild to update the index. Possible extensions include multilingual embeddings, hybrid retrieval, reranking, and evaluation against verified question-answer pairs.
 
-## Referencias
+## References
 
 - [Lewis et al., Retrieval-Augmented Generation for Knowledge-Intensive NLP Tasks](https://arxiv.org/abs/2005.11401).
-- [TF-IDF en scikit-learn](https://scikit-learn.org/stable/modules/generated/sklearn.feature_extraction.text.TfidfVectorizer.html).
-- [Ficha del modelo Qwen2.5-0.5B-Instruct](https://huggingface.co/Qwen/Qwen2.5-0.5B-Instruct).
+- [TF-IDF in scikit-learn](https://scikit-learn.org/stable/modules/generated/sklearn.feature_extraction.text.TfidfVectorizer.html).
+- [Qwen2.5-0.5B-Instruct model card](https://huggingface.co/Qwen/Qwen2.5-0.5B-Instruct).
 - [Docker Spaces](https://huggingface.co/docs/hub/en/spaces-sdks-docker).
-- [Subida de archivos con huggingface_hub](https://huggingface.co/docs/huggingface_hub/guides/upload).
+- [Uploading files with huggingface_hub](https://huggingface.co/docs/huggingface_hub/guides/upload).
 
-## Licencia
+## License
 
-Código y documentos de este repositorio: MIT. El modelo es una dependencia externa con su propia [licencia y ficha](https://huggingface.co/Qwen/Qwen2.5-0.5B-Instruct).
+Repository code and documents: MIT. The model is an external dependency with its own [license and model card](https://huggingface.co/Qwen/Qwen2.5-0.5B-Instruct).
