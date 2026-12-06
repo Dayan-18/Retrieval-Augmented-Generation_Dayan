@@ -3,10 +3,12 @@ title: CampusRAG
 emoji: 📚
 colorFrom: green
 colorTo: gray
-sdk: docker
-app_port: 7860
+sdk: gradio
+sdk_version: 6.0.2
+app_file: space_app.py
+python_version: 3.12.12
 license: mit
-short_description: English RAG assistant with fictional documents and visible sources
+short_description: English RAG assistant with Qwen and visible document sources
 ---
 
 # Retrieval-Augmented Generation_Dayan
@@ -46,7 +48,7 @@ python -m venv .venv
 
 Open <http://localhost:7860>. The first question downloads approximately 1 GB of weights and loads the model, which may take several minutes. Files are cached in `.cache/huggingface/`, excluded from Git. Press `Ctrl+C` to stop the server.
 
-No generation API key is required. `HF_TOKEN` is used only by GitHub Actions to publish the Space files. Inference runs on the server hosting the application.
+No generation API key is required. The local FastAPI application runs on CPU. The public Space uses `space_app.py`, a Gradio interface backed by free ZeroGPU inference. Its model is placed on CUDA during startup and GPU resources are requested only for generation. GitHub Actions publishes through short-lived, repository-scoped OIDC credentials; no stored `HF_TOKEN` is required.
 
 ## Run with Docker
 
@@ -92,16 +94,13 @@ Responses contain `answer`, `sources`, `generated`, and `seconds`. `sources` lis
 
 ## Automated deployment
 
-1. Create the public GitHub repository **Dayan-18/Retrieval-Augmented-Generation_Dayan** and push this project.
-2. Create a public Space at <https://huggingface.co/new-space>, named `campusrag`, with the **Docker** SDK. Choose CPU hardware available to your account and review the provider's current terms and quotas.
-3. Create a Hugging Face token with write access to the Space at <https://huggingface.co/settings/tokens>.
-4. In GitHub → **Settings → Secrets and variables → Actions**, add the secret `HF_TOKEN` and the variable `HF_SPACE_ID` containing your actual identifier: `YOUR_HF_USERNAME/campusrag`.
-5. Go to **Actions → Test and deploy CampusRAG → Run workflow** and run it on `main`. Future pushes to `main` run it automatically.
-6. Wait for the Space to reach **Running**, open the application, and test a real question.
+The target Space is [DayanJahuira/Retrieval-Augmented-Generation_Dayan](https://huggingface.co/spaces/DayanJahuira/Retrieval-Augmented-Generation_Dayan), owned by the author's existing `DayanJahuira` account. This account's free hosting option is Gradio with ZeroGPU. Docker and CPU Basic are restricted by the provider's current account policy; the `Dockerfile` remains available for local use or eligible paid hosting.
 
-The workflow runs tests before synchronizing application files. If `HF_SPACE_ID` is missing, it runs tests and skips deployment. If the variable exists but the token is missing, deployment fails with a clear message. Successful synchronization does not prove that the container build or model inference has succeeded: check the Space itself.
+The workflow tests the application, stages an explicit allowlist of runtime files, and uploads them using Hugging Face Trusted Publishers. Only the GitHub repository `Dayan-18/Retrieval-Augmented-Generation_Dayan`, branch `main`, workflow `deploy.yml` is authorized for the Space.
 
-No `origin` remote is configured automatically; the author will create the remote repository. See [docs/PUBLISH.md](docs/PUBLISH.md) for exact commands and article publishing instructions.
+Set repository variable `HF_SPACE_ID` to `DayanJahuira/Retrieval-Augmented-Generation_Dayan`. Configure the matching trusted publisher in the Space settings. GitHub Actions requests an OIDC identity with `id-token: write`; the `hf` CLI exchanges it for a short-lived credential scoped to this Space. Future pushes to `main` run the tests and publication automatically. Pull requests only run tests.
+
+A successful upload starts the remote build; check that the Space reaches **Running** and generates a real answer. Free GPU calls can queue and are subject to per-user quotas. See [docs/PUBLISH.md](docs/PUBLISH.md) for exact settings.
 
 ## Project structure
 
@@ -113,7 +112,8 @@ data/                        Fictional English documents
 static/index.html            English web interface
 tests/test_rag.py            Tests without an LLM download
 scripts/smoke_model.py       Optional real-model smoke test
-scripts/deploy_space.py      Hugging Face synchronization
+space_app.py                 Gradio / ZeroGPU public entry point
+scripts/prepare_space.py     Runtime file staging for publication
 scripts/Prepare-Submission.ps1 ZIP containing published submission links
 .github/workflows/deploy.yml Tests and automated deployment
 docs/article-devto.md        Article body ready for Dev.to
@@ -125,14 +125,15 @@ docs/VERIFICATION.md         Local verification results and scope
 
 TF-IDF depends on shared vocabulary and may miss synonyms. A small model can generate incorrect answers or citations. Telling the model to ignore instructions in retrieved content is a basic mitigation, not a complete defense against prompt injection. This demo does not provide authentication, per-user quotas, persistent conversations, or file uploads.
 
-Only one generation runs at a time to limit CPU usage. Adding documents requires an application restart or rebuild to update the index. Possible extensions include multilingual embeddings, hybrid retrieval, reranking, and evaluation against verified question-answer pairs.
+The local API permits one generation at a time; the public Gradio interface queues generation requests. Adding documents requires an application restart or rebuild to update the index. Possible extensions include multilingual embeddings, hybrid retrieval, reranking, and evaluation against verified question-answer pairs.
 
 ## References
 
 - [Lewis et al., Retrieval-Augmented Generation for Knowledge-Intensive NLP Tasks](https://arxiv.org/abs/2005.11401).
 - [TF-IDF in scikit-learn](https://scikit-learn.org/stable/modules/generated/sklearn.feature_extraction.text.TfidfVectorizer.html).
 - [Qwen2.5-0.5B-Instruct model card](https://huggingface.co/Qwen/Qwen2.5-0.5B-Instruct).
-- [Docker Spaces](https://huggingface.co/docs/hub/en/spaces-sdks-docker).
+- [ZeroGPU Spaces](https://huggingface.co/docs/hub/spaces-zerogpu).
+- [Trusted Publishers](https://huggingface.co/docs/hub/trusted-publishers).
 - [Uploading files with huggingface_hub](https://huggingface.co/docs/huggingface_hub/guides/upload).
 
 ## License

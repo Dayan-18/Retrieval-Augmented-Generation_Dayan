@@ -23,21 +23,23 @@ If GitHub asks you to sign in, use your `Dayan-18` account. Setting the commit a
 
 If you have already configured `origin`, skip the `git remote add` command. If you choose a different repository name, update the URL above and the article's “Project source code” link before publishing.
 
-## 2. Enable cloud deployment
+## 2. Public Space and automated deployment
 
-1. Sign in or create an account at <https://huggingface.co/join>.
-2. At <https://huggingface.co/new-space>, create `campusrag` with **Public** visibility, the **Docker** SDK, a blank template, and CPU hardware available to your account. Your Hugging Face username does not need to match `Dayan-18`.
-3. Copy the Space identifier, such as `myusername/campusrag`. Use your actual username, not the example.
-4. At <https://huggingface.co/settings/tokens>, create a token with write access to your Space. A read-only token cannot deploy it.
-5. In your GitHub repository, open **Settings → Secrets and variables → Actions**.
-6. Under **Secrets → New repository secret**, use name `HF_TOKEN` and your token as the value. Do not paste it into source code or the article.
-7. Under **Variables → New repository variable**, use name `HF_SPACE_ID` and the copied identifier as the value, without `https://`.
-8. Open **Actions → Test and deploy CampusRAG → Run workflow → main → Run workflow**.
-9. Check that both `test` and `deploy` succeed. Open your Space and wait for **Running**. Test the library question; the first question downloads the model.
+The public Space has been created at [https://huggingface.co/spaces/DayanJahuira/Retrieval-Augmented-Generation_Dayan](https://huggingface.co/spaces/DayanJahuira/Retrieval-Augmented-Generation_Dayan). It uses the **Gradio** SDK and **ZeroGPU Free** hardware available to this account. The local FastAPI interface and Dockerfile are also retained in the repository.
 
-Your application URL will be `https://huggingface.co/spaces/YOUR_HF_USERNAME/campusrag`. Confirm that it generates a real answer before sharing it as a working demo.
+The GitHub repository variable `HF_SPACE_ID` must be `DayanJahuira/Retrieval-Augmented-Generation_Dayan`.
 
-Future pushes to `main` run the tests and update the Space. Inactive applications may be suspended under the provider's current policies; open and check yours before presenting the activity.
+In **Space Settings → Trusted Publishers**, the publisher configuration is:
+
+- Provider: **GitHub Actions**.
+- Repository: `Dayan-18/Retrieval-Augmented-Generation_Dayan`.
+- Branch: `main`.
+- Workflow: `deploy.yml`.
+- Read-only: **off**, because publication writes the application files.
+
+This grants only the named workflow permission to publish to this Space. It does not grant access to other repositories or require a long-lived personal access token. GitHub Actions obtains a short-lived, Space-scoped credential through OIDC on each deployment.
+
+Run **Actions → Test and deploy CampusRAG → Run workflow** to redeploy, or push a new commit to `main`. Verify that both `test` and `deploy` succeed, then wait for the Space to reach **Running** and test a question. Free GPU requests can queue and have usage quotas; no paid hardware is configured.
 
 ## 3. Copy and paste into Dev.to
 
@@ -60,7 +62,7 @@ python, ai, beginners, tutorial
 Once the demo works, you can optionally add your actual link at the start of the article:
 
 ```markdown
-**Live demo:** [Try CampusRAG](PASTE_YOUR_ACTUAL_SPACE_URL_HERE)
+**Live demo:** [Try CampusRAG](https://huggingface.co/spaces/DayanJahuira/Retrieval-Augmented-Generation_Dayan)
 ```
 
 Replace the text in parentheses before pasting that optional line. Preview the article and publish it from your account. Each team member should publish through their own account if the activity requires individual articles.
@@ -71,7 +73,7 @@ After publishing, this command creates a ZIP containing links to the article, re
 
 ```powershell
 cd "C:\Users\LENOVO\Downloads\Retrieval-Augmented Generation_Dayan"
-.\scripts\Prepare-Submission.ps1 -ArticleUrl "https://dev.to/YOUR_USERNAME/YOUR_ARTICLE" -DemoUrl "https://huggingface.co/spaces/YOUR_HF_USERNAME/campusrag"
+.\scripts\Prepare-Submission.ps1 -ArticleUrl "https://dev.to/YOUR_USERNAME/YOUR_ARTICLE" -DemoUrl "https://huggingface.co/spaces/DayanJahuira/Retrieval-Augmented-Generation_Dayan"
 ```
 
-The result is `submission/Retrieval-Augmented-Generation_Dayan-submission.zip`. Share the links and upload the ZIP as required. The final article URL, application URL, and submission ZIP depend on completing publication with your accounts.
+The result is `submission/Retrieval-Augmented-Generation_Dayan-submission.zip`. Share the links and upload the ZIP as required. Use the actual published article URL and the Space URL above when packaging the submission.

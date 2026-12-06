@@ -17,10 +17,10 @@ Date: December 6, 2026. Environment: Windows, Python 3.11.9, PyTorch 2.9.1+cpu, 
 
 The model did not include a numbered citation in the actual answer above, although the prompt requests one. The interface displays retrieved evidence separately. Generated citations are not guaranteed to be reliable, and this check does not validate every possible answer.
 
-## Checks required after publication
+## Public deployment
 
-No remote repository, Space, or article was created or published through the user's accounts. The user will push the repository and configure the Space using [PUBLISH.md](PUBLISH.md).
+The source repository is public on GitHub and the article has been published on Dev.to. The public Space has been created at https://huggingface.co/spaces/DayanJahuira/Retrieval-Augmented-Generation_Dayan. The author approved a trusted publisher restricted to repository `Dayan-18/Retrieval-Augmented-Generation_Dayan`, branch `main`, workflow `deploy.yml`.
 
-The Docker container was not built locally because the Docker Desktop engine was inactive during the initial setup. The Dockerfile is prepared, but the Hugging Face build and a real question at the public URL must be checked after deployment is configured.
+The provider restricts Docker and CPU Basic hosting on this account. The public entry point therefore uses Gradio 6.0.2 and ZeroGPU Free, while the original FastAPI/CPU interface and Dockerfile remain available locally. All 16 lightweight tests and the Gradio/retrieval integration check passed before publication. Remote build and real inference are being verified.
 
 The lightweight GitHub Actions suite uses a generator test double in API tests. It does not evaluate the LLM or certify a successful cloud deployment.

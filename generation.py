@@ -10,7 +10,7 @@ MODEL_REVISION = "7ae557604adf67be50417f59c2c2f167def9a775"
 
 
 class LocalGenerator:
-    def __init__(self):
+    def __init__(self, device: str = "cpu"):
         # Keep the cache inside the project and out of Git history.
         os.environ.setdefault("HF_HOME", str(ROOT / ".cache" / "huggingface"))
         os.environ.setdefault("TOKENIZERS_PARALLELISM", "false")
@@ -19,14 +19,16 @@ class LocalGenerator:
 
         torch.set_num_threads(max(1, min(int(os.getenv("MODEL_THREADS", "2")), 8)))
         self.torch = torch
+        self.device = device
         self.tokenizer = AutoTokenizer.from_pretrained(MODEL_ID, revision=MODEL_REVISION)
         self.model = AutoModelForCausalLM.from_pretrained(
-            MODEL_ID, revision=MODEL_REVISION, dtype=torch.float32,
-        ).to("cpu").eval()
+            MODEL_ID, revision=MODEL_REVISION,
+            dtype=torch.float16 if device == "cuda" else torch.float32,
+        ).to(device).eval()
 
     def generate(self, messages: list[dict[str, str]]) -> str:
         text = self.tokenizer.apply_chat_template(messages, tokenize=False, add_generation_prompt=True)
-        inputs = self.tokenizer(text, return_tensors="pt")
+        inputs = self.tokenizer(text, return_tensors="pt").to(self.device)
         with self.torch.inference_mode():
             output = self.model.generate(
                 **inputs,

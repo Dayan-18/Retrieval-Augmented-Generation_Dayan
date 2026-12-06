@@ -3,6 +3,8 @@ name: Test and deploy CampusRAG
 on:
   push:
     branches: [main]
+    paths-ignore:
+      - 'docs/**'
   pull_request:
     branches: [main]
   workflow_dispatch:
@@ -18,8 +20,8 @@ jobs:
   test:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
         with:
           python-version: '3.11'
           cache: pip
@@ -35,15 +37,20 @@ jobs:
     needs: test
     if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main' && vars.HF_SPACE_ID != ''
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
         with:
           python-version: '3.11'
       - name: Install deployment client
-        run: pip install huggingface-hub==0.36.0
+        run: pip install huggingface-hub==2.6.0
+      - name: Stage application files
+        run: python scripts/prepare_space.py "$RUNNER_TEMP/space-app"
       - name: Synchronize application with Hugging Face
         env:
-          HF_TOKEN: ${{ secrets.HF_TOKEN }}
+          HF_OIDC_RESOURCE: spaces/${{ vars.HF_SPACE_ID }}
           HF_SPACE_ID: ${{ vars.HF_SPACE_ID }}
-        run: python scripts/deploy_space.py
+        run: hf upload "$HF_SPACE_ID" "$RUNNER_TEMP/space-app" . --repo-type space --delete "data/*.md" --delete "static/*" --commit-message "Deploy from GitHub ${GITHUB_SHA}"

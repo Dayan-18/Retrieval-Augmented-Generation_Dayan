@@ -39,7 +39,7 @@ The interface lets users ask a question, read the answer, and expand the retriev
 | Inference | Transformers and PyTorch | Run the model on CPU |
 | Interface | HTML, CSS, and JavaScript | Ask questions and inspect sources |
 | Automation | GitHub Actions | Run tests and synchronize application files |
-| Deployment target | Hugging Face Docker Spaces | Build and host the public application |
+| Deployment target | Hugging Face Gradio / ZeroGPU Spaces | Build and host the public application |
 
 The complete flow is:
 
@@ -136,7 +136,7 @@ The instructions also say to treat commands inside retrieved documents as data. 
 
 The generator uses [Qwen2.5-0.5B-Instruct](https://huggingface.co/Qwen/Qwen2.5-0.5B-Instruct), loaded with Transformers. I selected a small model so the demonstration can run on CPU.
 
-The code pins the model revision to keep the weights consistent. The first question downloads and loads the model; later questions reuse the same instance.
+The code pins the model revision to keep the weights consistent. The local API downloads and loads the model on the first question. The hosted ZeroGPU entry point loads it at startup and places it on CUDA before any GPU-decorated function runs.
 
 This excerpt shows generation and decoding of only the newly generated tokens:
 
@@ -144,7 +144,7 @@ This excerpt shows generation and decoding of only the newly generated tokens:
 text = self.tokenizer.apply_chat_template(
     messages, tokenize=False, add_generation_prompt=True
 )
-inputs = self.tokenizer(text, return_tensors="pt")
+inputs = self.tokenizer(text, return_tensors="pt").to(self.device)
 
 with self.torch.inference_mode():
     output = self.model.generate(
@@ -200,40 +200,33 @@ Open `http://localhost:7860`. There is no need to activate the virtual environme
 
 ## 7. Automate deployment to Hugging Face
 
-The project includes a `Dockerfile` and a GitHub Actions workflow to prepare publication on a public hosting service.
+The project includes a local Dockerfile and a public Gradio entry point, `space_app.py`. During deployment, the account offered **ZeroGPU Free** for Gradio Spaces, while Docker and CPU Basic required an upgraded plan. I used the available free option.
 
-[Docker Spaces](https://huggingface.co/docs/hub/en/spaces-sdks-docker) runs a custom container and lets us configure the application's exposed port. This project listens on `0.0.0.0:7860`, uses a non-root container user, and sets `sdk: docker` and `app_port: 7860` in the README metadata.
+[ZeroGPU](https://huggingface.co/docs/hub/spaces-zerogpu) allocates shared GPU resources when a GPU-decorated function runs. The hosted entry point imports `spaces` before model libraries, places the model on CUDA at startup, and decorates the generation function with `@spaces.GPU(duration=30)`. Retrieval remains separate from generation. The original FastAPI interface still runs locally on CPU.
 
-The initial setup is:
+The Space is [DayanJahuira/Retrieval-Augmented-Generation_Dayan](https://huggingface.co/spaces/DayanJahuira/Retrieval-Augmented-Generation_Dayan). Its README metadata selects the Gradio SDK and `space_app.py` as the application file.
 
-1. Create a public GitHub repository and push the code.
-2. Create a public Hugging Face Space with the **Docker** SDK.
-3. Create a token with write access to that Space.
-4. Add `HF_TOKEN` as a GitHub repository **secret**.
-5. Add `HF_SPACE_ID` as a repository **variable**, using `username/space-name`.
-6. Run **Test and deploy CampusRAG** from the Actions tab.
+For automation, I use [Hugging Face Trusted Publishers](https://huggingface.co/docs/hub/trusted-publishers). The Space trusts only this GitHub repository, the `main` branch, and the `deploy.yml` workflow. GitHub Actions proves that identity using OIDC, and Hugging Face returns a short-lived credential scoped to this Space. There is no long-lived `HF_TOKEN` secret to store.
 
-The token is used only for publishing files and is stored through [GitHub Actions Secrets](https://docs.github.com/en/actions/how-tos/write-workflows/choose-what-workflows-do/use-secrets). It is not committed to the repository or sent to the visitor's browser.
-
-The automated flow is:
+The workflow sets `permissions: id-token: write` for the deployment job and `HF_OIDC_RESOURCE` to `spaces/DayanJahuira/Retrieval-Augmented-Generation_Dayan`. Repository variable `HF_SPACE_ID` contains `DayanJahuira/Retrieval-Augmented-Generation_Dayan`.
 
 ```text
 Push to main
     ↓
-Retrieval and API tests
+Retrieval, API, and publication-staging tests
     ↓
-If tests pass and HF_SPACE_ID is configured
+Stage only the application's runtime files
     ↓
-Synchronize files with the Space
+Exchange the workflow's OIDC identity for Space-scoped access
     ↓
-Hugging Face builds the container
+Upload the application and build it on Hugging Face
     ↓
 Check a real question at the public URL
 ```
 
-Synchronization uses [`HfApi.upload_folder`](https://huggingface.co/docs/huggingface_hub/guides/upload) with an explicit allowlist of runtime files. It does not upload cached model weights or Git history.
+`scripts/prepare_space.py` stages only runtime files. The workflow uploads that directory through `hf upload`; cached model weights, Git history, and local environments are excluded. Pull requests run tests without deployment permissions.
 
-A successful workflow confirms that files were uploaded, but we still need to check that the Space reaches **Running** and generates an answer. Later pushes to `main` repeat the process automatically.
+A successful upload starts the remote build. It is still necessary to verify that the Space reaches **Running** and generates an answer. Free GPU requests may queue and are subject to the provider's quotas.
 
 ## 8. Verify the application
 
