@@ -187,8 +187,8 @@ The interface labels the evidence as **retrieved sources**. Displaying a source 
 With Python 3.11 installed, use these PowerShell commands:
 
 ```powershell
-git clone https://github.com/Dayan-18/ActGrupal.git
-cd ActGrupal
+git clone https://github.com/Dayan-18/Retrieval-Augmented-Generation_Dayan.git
+cd Retrieval-Augmented-Generation_Dayan
 python -m venv .venv
 .\.venv\Scripts\python.exe -m pip install --upgrade pip
 .\.venv\Scripts\python.exe -m pip install torch==2.9.1 --index-url https://download.pytorch.org/whl/cpu
@@ -266,4 +266,4 @@ Possible improvements include multilingual embeddings, hybrid search, a reranker
 
 Building CampusRAG helped me separate the responsibilities of the pipeline: documents supply facts, retrieval selects evidence, and the model writes the answer. That separation makes failures easier to investigate and lets us update the system's knowledge without changing the model's weights.
 
-**Project source code:** [Dayan-18/ActGrupal on GitHub](https://github.com/Dayan-18/ActGrupal).
+**Project source code:** [Dayan-18/Retrieval-Augmented-Generation_Dayan on GitHub](https://github.com/Dayan-18/Retrieval-Augmented-Generation_Dayan).

@@ -2,18 +2,20 @@
 
 ## 1. Push to GitHub
 
+The local project folder is named `Retrieval-Augmented Generation_Dayan`. For GitHub, use `Retrieval-Augmented-Generation_Dayan`: [repository names allow letters, digits, periods, hyphens, and underscores](https://docs.github.com/en/repositories/creating-and-managing-repositories/creating-a-new-repository).
+
 The local repository has a `main` branch, committed changes, and a Git identity configured only for this project:
 
 - Username: `Dayan-18`
 - Email: `dj2022075749@virtual.upt.pe`
 
-Create a **public** repository at <https://github.com/new> named **ActGrupal**. Leave it empty: do not add a README, license, or `.gitignore` through GitHub.
+Create a **public** repository at <https://github.com/new> named **Retrieval-Augmented-Generation_Dayan**. Leave it empty: do not add a README, license, or `.gitignore` through GitHub.
 
 Then paste these commands into PowerShell:
 
 ```powershell
-cd C:\Users\LENOVO\Downloads\ActGrupal
-git remote add origin https://github.com/Dayan-18/ActGrupal.git
+cd "C:\Users\LENOVO\Downloads\Retrieval-Augmented Generation_Dayan"
+git remote add origin https://github.com/Dayan-18/Retrieval-Augmented-Generation_Dayan.git
 git push -u origin main
 ```
 
@@ -68,8 +70,8 @@ Replace the text in parentheses before pasting that optional line. Preview the a
 After publishing, this command creates a ZIP containing links to the article, repository, and application. Replace the two example URLs with your actual published URLs:
 
 ```powershell
-cd C:\Users\LENOVO\Downloads\ActGrupal
+cd "C:\Users\LENOVO\Downloads\Retrieval-Augmented Generation_Dayan"
 .\scripts\Prepare-Submission.ps1 -ArticleUrl "https://dev.to/YOUR_USERNAME/YOUR_ARTICLE" -DemoUrl "https://huggingface.co/spaces/YOUR_HF_USERNAME/campusrag"
 ```
 
-The result is `submission/RAG-Activity-Dayan-18.zip`. Share the links and upload the ZIP as required. The final article URL, application URL, and submission ZIP depend on completing publication with your accounts.
+The result is `submission/Retrieval-Augmented-Generation_Dayan-submission.zip`. Share the links and upload the ZIP as required. The final article URL, application URL, and submission ZIP depend on completing publication with your accounts.

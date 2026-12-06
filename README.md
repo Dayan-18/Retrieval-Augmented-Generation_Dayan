@@ -9,7 +9,7 @@ license: mit
 short_description: English RAG assistant with fictional documents and visible sources
 ---
 
-# CampusRAG: document question answering with RAG
+# Retrieval-Augmented Generation_Dayan
 
 An educational project by **Dayan-18** that implements Retrieval-Augmented Generation with Python and prepares automated deployment to Hugging Face Spaces through GitHub Actions.
 
@@ -36,7 +36,7 @@ The model is neither trained nor fine-tuned. TF-IDF produces sparse lexical vect
 Requirements: Python 3.11, Internet access for installing dependencies and downloading the model on first use, and enough memory for a 0.5B-parameter model running on CPU. As a practical starting point, reserve at least 4 GB of available RAM; actual usage depends on the environment.
 
 ```powershell
-cd C:\Users\LENOVO\Downloads\ActGrupal
+cd "C:\Users\LENOVO\Downloads\Retrieval-Augmented Generation_Dayan"
 python -m venv .venv
 .\.venv\Scripts\python.exe -m pip install --upgrade pip
 .\.venv\Scripts\python.exe -m pip install torch==2.9.1 --index-url https://download.pytorch.org/whl/cpu
@@ -92,7 +92,7 @@ Responses contain `answer`, `sources`, `generated`, and `seconds`. `sources` lis
 
 ## Automated deployment
 
-1. Create the public GitHub repository **Dayan-18/ActGrupal** and push this project.
+1. Create the public GitHub repository **Dayan-18/Retrieval-Augmented-Generation_Dayan** and push this project.
 2. Create a public Space at <https://huggingface.co/new-space>, named `campusrag`, with the **Docker** SDK. Choose CPU hardware available to your account and review the provider's current terms and quotas.
 3. Create a Hugging Face token with write access to the Space at <https://huggingface.co/settings/tokens>.
 4. In GitHub → **Settings → Secrets and variables → Actions**, add the secret `HF_TOKEN` and the variable `HF_SPACE_ID` containing your actual identifier: `YOUR_HF_USERNAME/campusrag`.
